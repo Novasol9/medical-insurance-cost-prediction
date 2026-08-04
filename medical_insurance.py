@@ -30,7 +30,8 @@ df=pd.get_dummies(df,columns=['region'],drop_first=True,dtype=int)
 
 
 corr=df.corr()
-x=df['charges']
+print(corr['charges'].sort_values(ascending=False))
+
 
 
 import matplotlib.pyplot as plt
@@ -59,12 +60,12 @@ plt.scatter(x=df['children'],y=df['charges'])
 plt.show()
 
 
-df['log_charges']=np.log (df['charges'])
+#df['log_charges']=np.log (df['charges'])
 
 
 X=df[['age','sex','bmi','children','smoker']]
 
-y=df[['charges']]
+y=df['charges']
 
 
 from sklearn.model_selection import train_test_split
@@ -92,18 +93,6 @@ r2=r2_score(y_test, y_pred)
 
 rmse = np.sqrt(mse)
 
-'''model1=LinearRegression()
-
-model1.fit(X_train,y_train)
-y_pred1=model1.predict(X_test)
-
-mae1=mean_absolute_error(y_test, y_pred1)
-
-
-mse1=mean_squared_error(y_test, y_pred1)
-r22=r2_score(y_test, y_pred1)
-'''
-
 
 import matplotlib.pyplot as plt
 
@@ -121,6 +110,48 @@ plt.tight_layout()
 plt.show()
 
 
+##-------------------------------------cross_validation--------------------------------------
+
+
+
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import Pipeline
+
+pipeline=Pipeline([
+    ('scaler',StandardScaler()),
+    ('model',LinearRegression())
+    ])
+
+cv_score=cross_val_score(pipeline, X, y, cv=5, scoring='r2')
+cv_r2=cv_score
+mean_cv=round(cv_score.mean(),4)
+std_cv=round(cv_score.std(),4)
+
+
+
+##------------------------------------------tree_models---------------------------------------
+
+
+from sklearn.ensemble import RandomForestRegressor
+
+rf_pipe=Pipeline([
+    ('model',RandomForestRegressor(random_state=42, n_estimators=100))
+    ])
+
+
+rf_cv_score=cross_val_score(rf_pipe, X, y,cv=5 ,scoring='r2')
+
+
+rf_mean_cv=rf_cv_score.mean()
+rf_std_cv=rf_cv_score.std()
+
+rf_pipe.fit(X_train,y_train)
+y_pred_rf=rf_pipe.predict(X_test)
+
+
+mae_rf=mean_absolute_error(y_test, y_pred_rf)
+mse_rf=mean_squared_error(y_test, y_pred_rf,)
+r2_rf=r2_score(y_test, y_pred_rf)
 
 
 
@@ -129,39 +160,6 @@ plt.show()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+##-----------------------------------------------------------------------------------------------------
 
 
